@@ -138,7 +138,8 @@
   .conf{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--lav)}
   .conf .bar{flex:1;max-width:140px;height:7px;border-radius:999px;background:var(--lav-soft);overflow:hidden}
   .conf .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lav),var(--rose));border-radius:999px}
-  .ehg-wave{width:100%;height:110px;background:linear-gradient(180deg,#fbf7ff,#f6efff);border-radius:16px;margin-top:12px;border:1px solid var(--lav-soft)}
+  .ehg-wave{width:100%;height:auto;background:linear-gradient(180deg,#fbf7ff,#f6efff);border-radius:16px;margin-top:12px;border:1px solid var(--lav-soft);padding:10px 6px 6px}
+  .ehg-wave text{font-family:inherit;font-size:9px;fill:var(--plum-soft);font-weight:600}
   .report-card{border-left:5px solid var(--rose);border-radius:18px;background:#fff;box-shadow:var(--shadow);padding:20px;margin-bottom:14px}
   .report-card h4{font-size:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .report-card time{color:var(--plum-soft);font-size:12.5px;font-weight:600}
@@ -703,11 +704,23 @@ function vIntelligence(){
         </div>
       </div>
       <div class="ehg-wave">
-        <svg width="100%" height="110" viewBox="0 0 320 110" preserveAspectRatio="none">
-          <polyline points="${ehg.split(",").map((v,i)=>`${(i/31)*320},${105-v*4}`).join(" ")}" fill="none" stroke="#8b7bd8" stroke-width="2"/>
+        <svg width="100%" viewBox="0 0 360 170">
+          <line x1="44" y1="32" x2="350" y2="32" stroke="#e6dcf7" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="44" y1="80" x2="350" y2="80" stroke="#e6dcf7" stroke-width="1" stroke-dasharray="3 4"/>
+          <line x1="44" y1="128" x2="350" y2="128" stroke="#c9b8ee" stroke-width="1.5"/>
+          <line x1="44" y1="8" x2="44" y2="128" stroke="#c9b8ee" stroke-width="1.5"/>
+          <text x="38" y="131" text-anchor="end">0</text>
+          <text x="38" y="83" text-anchor="end">100</text>
+          <text x="38" y="35" text-anchor="end">200</text>
+          <text x="14" y="68" transform="rotate(-90 14 68)" text-anchor="middle" style="font-weight:800">Signal strength (µV)</text>
+          <text x="44" y="144" text-anchor="middle">0 s</text>
+          <text x="197" y="144" text-anchor="middle">30 s</text>
+          <text x="350" y="144" text-anchor="middle">60 s</text>
+          <text x="197" y="160" text-anchor="middle" style="font-weight:800">Time (last 60 seconds)</text>
+          <polyline points="${ehg.split(",").map((v,i)=>`${(44+(i/31)*306).toFixed(1)},${(128-(v*10/250)*120).toFixed(1)}`).join(" ")}" fill="none" stroke="#8b7bd8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
         </svg>
       </div>
-      <p class="sub" style="font-size:11.5px;margin-top:8px">Experimental electrohysterography (EHG), the patch listens to the uterus's natural electrical activity. Research concept, fully simulated.</p>
+      <p class="sub" style="font-size:11.5px;margin-top:8px"><b>Reading this graph:</b> the patch records your uterus's natural electrical activity, called <b>electrohysterography (EHG)</b>. The vertical axis is the <b>signal strength in microvolts (µV)</b>: the taller the wave, the stronger the activity. The horizontal axis is <b>time over the last 60 seconds</b>. Flo Sense reads the regular bursts in this wave as your <b>cramp signal</b>, and learns how burst strength lines up with the pain you log.</p>
       <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
         <button class="btn btn-soft btn-sm" onclick="toast('Patch re-synced ✨');const s=document.getElementById('syncTime');if(s)s.textContent='just now'">🔄 Re-sync now</button>
         <button class="btn btn-ghost btn-sm" onclick="toast('Placement check passed: 4/4 electrodes in contact ✅')">🩹 Check placement</button>
