@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>FLO SENSE — Your health. Your rhythm. Your insights.</title>
+<title>FLO SENSE, Your health. Your rhythm. Your insights.</title>
 <style>
   :root{
     --rose:#e5698f; --rose-soft:#fbdce6; --rose-bg:#fff1f4;
@@ -192,9 +192,33 @@
   .field input:focus{outline:none;border-color:var(--rose)}
   .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--plum);color:#fff;padding:12px 22px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transition:.3s;z-index:200;box-shadow:var(--shadow-lg)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  footer{border-top:1px solid var(--line);background:rgba(255,255,255,.6);padding:26px 20px;text-align:center;font-size:12px;color:var(--plum-soft)}
-  footer b{color:var(--rose)}
-  .disclaimer{max-width:720px;margin:10px auto 0}
+  /* ---------- profile dropdown ---------- */
+  .profile-menu{position:relative}
+  .profile-btn{display:flex;align-items:center;gap:7px;background:var(--rose-bg);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;color:var(--plum);transition:.2s}
+  .profile-btn:hover{background:var(--rose-soft)}
+  .profile-btn .car{font-size:10px;color:var(--rose)}
+  .profile-list{display:none;position:absolute;right:0;top:calc(100% + 8px);background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);padding:6px;min-width:190px;z-index:60;border:1px solid var(--line)}
+  .profile-menu.open .profile-list{display:block;animation:fadein .2s}
+  .profile-list button{display:flex;align-items:center;gap:10px;width:100%;background:none;border-radius:11px;padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--plum);text-align:left}
+  .profile-list button:hover{background:var(--rose-bg)}
+  .profile-list button .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none}
+  .profile-list button small{display:block;font-weight:600;color:var(--plum-soft);font-size:11px}
+  .profile-list .cur{color:var(--rose);font-size:10.5px;font-weight:800;margin-left:auto;letter-spacing:.5px}
+
+  /* ---------- doctors & conditions ---------- */
+  .doctor{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:12px;flex-wrap:wrap}
+  .doctor .av{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;flex:none}
+  .doctor b{font-size:15px;display:block}
+  .doctor small{color:var(--plum-soft);font-size:12.5px;display:block}
+  .doctor .rate{font-size:12px;font-weight:800;color:#c07b2d}
+  .doctor .btn{margin-left:auto}
+  .cond{border-radius:20px;padding:18px;background:#fff;box-shadow:var(--shadow);border-top:4px solid var(--rose)}
+  .cond h4{font-size:15.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .cond p{font-size:12.5px;color:var(--plum-soft);margin-top:6px}
+  .cond .focus{background:var(--rose-bg);border-radius:10px;padding:8px 10px;font-size:12px;margin-top:10px}
+  .hero-img{width:300px;height:300px;object-fit:contain;border-radius:26px;box-shadow:var(--shadow-lg);background:#fff;padding:10px}
+  .patch-img{width:110px;height:110px;object-fit:contain;border-radius:50%;background:#fff;box-shadow:var(--shadow);padding:6px;margin:6px auto 12px;display:block}
+  .shop-img{width:100%;max-width:420px;object-fit:contain;border-radius:26px;background:#fff;padding:14px;box-shadow:var(--shadow-lg);margin:0 auto;display:block}
 </style>
 </head>
 <body>
@@ -207,18 +231,16 @@
     </button>
     <nav id="nav"></nav>
     <div class="head-right">
-      <div class="pill-switch" id="profileSwitch"></div>
-      <button class="btn btn-primary btn-sm" onclick="go('shop')">🛍️ Buy a patch</button>
+      <div class="profile-menu" id="profileMenu">
+        <button class="profile-btn" onclick="toggleProfileMenu(event)"><span id="profileBtnLabel"></span><span class="car">▼</span></button>
+        <div class="profile-list" id="profileList"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="go('shop')">🛍️ Shop</button>
     </div>
   </div>
 </header>
 
 <main><div class="wrap"><div id="app"></div></div></main>
-
-<footer>
-  <b>🌸 FLO SENSE</b> — an independent product concept created for a vibe-coding challenge.
-  <div class="disclaimer">This is a design demo, not an official Flo product. All device data, signals and health insights shown here are <b>simulated for demonstration only</b> and are not medical advice. Always consult a healthcare professional.</div>
-</footer>
 
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
@@ -231,26 +253,26 @@ const PROFILES = {
     cycleDay:14, cycleLength:29, periodLength:5, phase:"Follicular",
     nextPeriod:"Thu 27 Nov", periodStartDay:15,
     focus:"Energy, mood & bloating",
-    band:{hr:68,hrv:54,temp:"+0.3 °C",sleep:"7 h 20 m",sleepQ:"Good",steps:8420},
+    band:{hr:68,hrv:54,temp:"+0.3 °C",baseline:"36.5 °C",cramp:"Low · 3/10",sleep:"7 h 20 m",sleepQ:"Good",steps:8420},
     battery:87,
     insights:[
       {ic:"😴",bg:"var(--lav-soft)",t:"Sleep dips 2 days before your period",p:"Your sleep drops by about 48 min in the 2 days before bleeding starts. Planning lighter evenings on those days could soften PMS fatigue.",conf:86},
-      {ic:"📉",bg:"var(--rose-bg)",t:"HRV falls in your late luteal phase",p:"Average HRV is ~12% lower on days 24–28. A lower HRV here is normal, but pairing it with early nights helps recovery.",conf:79},
+      {ic:"📉",bg:"var(--rose-bg)",t:"HRV falls in your late luteal phase",p:"Average HRV is ~12% lower on days 24-28. A lower HRV here is normal, but pairing it with early nights helps recovery.",conf:79},
       {ic:"🍽️",bg:"var(--peach-soft)",t:"Skipped breakfast → afternoon headaches",p:"On days you log no breakfast, an afternoon headache follows 7 times out of 9. A protein-rich breakfast may break this pattern.",conf:72}
     ],
     reports:[
-      {date:"18 Nov 2025",title:"Cycle Day 14 — Mid-cycle check-in",
+      {date:"18 Nov 2025",title:"Cycle Day 14, Mid-cycle check-in",
        summary:"Energy and mood have been steadier this cycle. Two poor-sleep nights followed by low-energy days remains your clearest repeating pattern.",
-       symptoms:["Mild bloating — 3 days (improving vs last cycle)","Energy dips — 2 days, both after <6 h sleep","Mood: stable, 1 low day (day 12)","Sleep: average 6 h 50 m"],
-       wearable:["Average HR: 69 bpm (resting baseline stable)","HRV: 54 ms average, dipped to 41 ms on day 12","Skin temperature: +0.3 °C variation, no unusual shift","Sleep: 6 h 50 m average quality 'Good'"],
+       symptoms:["Mild bloating, 3 days (improving vs last cycle)","Energy dips, 2 days, both after <6 h sleep","Mood: stable, 1 low day (day 12)","Sleep: average 6 h 50 m"],
+       wearable:["Average HR: 69 bpm (resting baseline stable)","HRV: 54 ms average, dipped to 41 ms on day 12","Skin temperature: +0.3 °C above your 36.5 °C baseline, no unusual shift","Cramp signal: low intensity, 3/10 average across the cycle"],
        ai:["Sleep before period drops ~48 min (86% confidence)","Headaches follow skipped breakfasts (72% confidence)"],
        questions:["Could my sleep changes before my period be hormonal?","Are iron levels worth checking given my energy dips?"]},
-      {date:"28 Oct 2025",title:"Cycle Day 29 — Full cycle review",
-       summary:"A full-cycle picture: strong link between late nights, next-day energy crashes and afternoon headaches. Bloating clustered around days 26–2.",
-       symptoms:["Bloating — 5 days around period start","Headaches — 3 afternoons, all after skipped breakfast","Cramps — mild, day 1–2","Energy: 4 low days total"],
-       wearable:["Average HR: 71 bpm","HRV: 49 ms average, lowest 38 ms (day 27)","Sleep: 6 h 30 m average","Activity: 7,900 steps average"],
+      {date:"28 Oct 2025",title:"Cycle Day 29, Full cycle review",
+       summary:"A full-cycle picture: strong link between late nights, next-day energy crashes and afternoon headaches. Bloating clustered around days 26-2.",
+       symptoms:["Bloating, 5 days around period start","Headaches, 3 afternoons, all after skipped breakfast","Cramps, mild, day 1-2","Energy: 4 low days total"],
+       wearable:["Average HR: 71 bpm","HRV: 49 ms average, lowest 38 ms (day 27)","Cramp signal: mild, 2/10 on day 1 and 3/10 on day 2","Skin temperature: no unusual shift"],
        ai:["Low-sleep days preceded low-energy days 8 of 10 times","HRV dip pattern in late luteal phase confirmed"],
-       questions:["Is my cycle length (29–31 days) within a healthy range?","What can I do about pre-period bloating?"]}
+       questions:["Is my cycle length (29-31 days) within a healthy range?","What can I do about pre-period bloating?"]}
     ]
   },
   aarohi:{
@@ -258,7 +280,7 @@ const PROFILES = {
     cycleDay:22, cycleLength:27, periodLength:6, phase:"Luteal",
     nextPeriod:"Mon 1 Dec", periodStartDay:27,
     focus:"Pain & bowel symptoms",
-    band:{hr:74,hrv:47,temp:"+0.5 °C",sleep:"6 h 05 m",sleepQ:"Fair",steps:6100},
+    band:{hr:74,hrv:47,temp:"+0.5 °C",baseline:"36.4 °C",cramp:"Moderate · 6/10",sleep:"6 h 05 m",sleepQ:"Fair",steps:6100},
     battery:64,
     insights:[
       {ic:"🔥",bg:"var(--rose-bg)",t:"Intense workouts near your period → stronger cramps next day",p:"On the 3 days you trained hard within 2 days of your period, next-day cramp scores were double your usual. Gentler movement on those days may help.",conf:81},
@@ -266,12 +288,12 @@ const PROFILES = {
       {ic:"🌙",bg:"var(--lav-soft)",t:"Short sleep raises your pain sensitivity",p:"On nights under 6 h, you rate next-day cramps about 1.8 points higher on average. Protecting sleep could soften pain days.",conf:74}
     ],
     reports:[
-      {date:"5 Nov 2025",title:"Cycle Day 21 — Pain & digestion review",
-       summary:"Cramps remain the main symptom, peaking on day 1–2. Your data shows a clear link between short sleep, intense late-luteal workouts and next-day pain. Bowel symptoms improved on higher-fibre weeks.",
-       symptoms:["Cramps — moderate, day 1–2 (peak 7/10)","Bloating — 4 days","Bowel changes — 3 days around period start","Sleep: 6 h 05 m average, 'Fair'"],
-       wearable:["Average HR: 74 bpm","HRV: 47 ms, lower on pain days (39 ms)","Skin temperature: +0.5 °C late luteal rise","Activity: 6,100 steps average"],
+      {date:"5 Nov 2025",title:"Cycle Day 21, Pain & digestion review",
+       summary:"Cramps remain the main symptom, peaking on day 1-2. Your data shows a clear link between short sleep, intense late-luteal workouts and next-day pain. Bowel symptoms improved on higher-fibre weeks.",
+       symptoms:["Cramps, moderate, day 1-2 (peak 7/10)","Bloating, 4 days","Bowel changes, 3 days around period start","Sleep: 6 h 05 m average, 'Fair'"],
+       wearable:["Average HR: 74 bpm","HRV: 47 ms, lower on pain days (39 ms)","Skin temperature: +0.5 °C above your 36.4 °C baseline in the late luteal phase","Cramp signal: 7/10 peak on day 1 with strong EHG bursts"],
        ai:["Hard workouts before period → stronger cramps (81% confidence)","Low-fibre days followed by bloating (77% confidence)"],
-       questions:["Could my cramp severity suggest something worth investigating?","What pain management do you recommend for day 1–2?"]}
+       questions:["Could my cramp severity suggest something worth investigating?","What pain management do you recommend for day 1-2?"]}
     ]
   }
 };
@@ -283,22 +305,22 @@ let connected = false;
 const FOODS = {
   swarrangi:{
     note:"This chart is tuned to your focus areas this cycle: steady energy, calmer mood and less bloating.",
-    carbs:{bg:"linear-gradient(140deg,#fff7ec,#fde8cf)",title:"🌾 Carbs — go slow-release",why:"Slow-release carbs keep your blood sugar steady, which flattens the energy crashes and mood dips Flo Sense spotted after skipped meals.",
-      items:[["Oats (porridge)","40 g dry","~27 g carbs · 4 g fibre · beta-glucan","Keeps blood sugar even for hours — fewer afternoon slumps and headaches"],
+    carbs:{bg:"linear-gradient(140deg,#fff7ec,#fde8cf)",title:"🌾 Carbs, go slow-release",why:"Slow-release carbs keep your blood sugar steady, which flattens the energy crashes and mood dips Flo Sense spotted after skipped meals.",
+      items:[["Oats (porridge)","40 g dry","~27 g carbs · 4 g fibre · beta-glucan","Keeps blood sugar even for hours, fewer afternoon slumps and headaches"],
              ["Sweet potato","150 g","~30 g carbs · vitamin A · potassium","Slow fuel + potassium helps ease water retention and bloating"],
-             ["Brown rice","150 g cooked","~35 g carbs · 2 g fibre · magnesium","Magnesium supports muscle relaxation — kind to crampy days"],
+             ["Brown rice","150 g cooked","~35 g carbs · 2 g fibre · magnesium","Magnesium supports muscle relaxation, kind to crampy days"],
              ["Wholegrain bread","2 slices (60 g)","~28 g carbs · 4 g fibre","Steady glucose for your morning, so breakfast skipping stops costing you"]]},
-    protein:{bg:"linear-gradient(140deg,#fdeef1,#fbd3de)",title:"💪 Protein — rebuild & balance",why:"Protein slows sugar absorption and feeds hormone and iron needs — directly targeting your low-energy pattern.",
+    protein:{bg:"linear-gradient(140deg,#fdeef1,#fbd3de)",title:"💪 Protein, rebuild & balance",why:"Protein slows sugar absorption and feeds hormone and iron needs, directly targeting your low-energy pattern.",
       items:[["Greek yoghurt","170 g","17 g protein · 200 mg calcium","Protein + calcium for steadier energy and muscle recovery"],
              ["Eggs","2 large","12 g protein · choline · vitamin D","Choline supports mood-regulating brain chemistry"],
              ["Lentils","150 g cooked","12 g protein · 8 g fibre · iron","Plant iron + fibre fights fatigue and keeps digestion regular"],
-             ["Chicken or tofu","100–120 g","~25 g protein","Keeps you full through the afternoon — your headache danger window"]]},
-    fibre:{bg:"linear-gradient(140deg,#eef8f0,#d9efdf)",title:"🥦 Fibre — happy gut, balanced hormones",why:"Fibre helps your body clear used hormones through the gut — one of the levers behind pre-period bloating.",
+             ["Chicken or tofu","100-120 g","~25 g protein","Keeps you full through the afternoon, your headache danger window"]]},
+    fibre:{bg:"linear-gradient(140deg,#eef8f0,#d9efdf)",title:"🥦 Fibre, happy gut, balanced hormones",why:"Fibre helps your body clear used hormones through the gut, one of the levers behind pre-period bloating.",
       items:[["Broccoli","100 g","2.6 g fibre · vitamin C · folate","Supports hormone clearance and eases water retention"],
              ["Spinach","80 g (cooked)","2.2 g fibre · iron · magnesium","Iron replaces what periods take; magnesium relaxes muscles"],
-             ["Berries","100 g","2 g fibre · antioxidants","Sweet fix without the sugar spike — kind to mood swings"],
+             ["Berries","100 g","2 g fibre · antioxidants","Sweet fix without the sugar spike, kind to mood swings"],
              ["Banana","1 medium (~118 g)","3 g fibre · vitamin B6 · potassium","B6 is linked to calmer PMS mood; potassium de-bloats"]]},
-    seeds:{bg:"linear-gradient(140deg,#fdf3e3,#fae4c0)",title:"🌻 Seeds — tiny but mighty",why:"Seed cycling favourites: zinc, magnesium and omega-3s all show up in cramp, mood and skin research.",
+    seeds:{bg:"linear-gradient(140deg,#fdf3e3,#fae4c0)",title:"🌻 Seeds, tiny but mighty",why:"Seed cycling favourites: zinc, magnesium and omega-3s all show up in cramp, mood and skin research.",
       items:[["Pumpkin seeds","20 g","~150 mg magnesium · zinc · iron","Magnesium is your anti-cramp mineral; zinc supports skin before your period"],
              ["Ground flaxseed","10 g","~2.7 g omega-3 (ALA) · lignans","Omega-3s have anti-inflammatory effects that may soften cramps"],
              ["Chia seeds","10 g","3.5 g fibre · omega-3 · calcium","Fibre + omega-3 combo for gut and hormone balance"],
@@ -306,41 +328,41 @@ const FOODS = {
   },
   aarohi:{
     note:"This chart is tuned to your focus areas: softer cramps, calmer digestion and better sleep.",
-    carbs:{bg:"linear-gradient(140deg,#fff7ec,#fde8cf)",title:"🌾 Carbs — gentle & grounding",why:"Warm, slow-release carbs are soothing on pain days and keep blood sugar steady so poor sleep doesn't stack with energy crashes.",
-      items:[["Oats (porridge)","40 g dry","~27 g carbs · 4 g fibre · beta-glucan","Gentle on the gut and keeps you regular — helps your bowel symptoms"],
+    carbs:{bg:"linear-gradient(140deg,#fff7ec,#fde8cf)",title:"🌾 Carbs, gentle & grounding",why:"Warm, slow-release carbs are soothing on pain days and keep blood sugar steady so poor sleep doesn't stack with energy crashes.",
+      items:[["Oats (porridge)","40 g dry","~27 g carbs · 4 g fibre · beta-glucan","Gentle on the gut and keeps you regular, helps your bowel symptoms"],
              ["Sweet potato","150 g","~30 g carbs · potassium","Comforting slow fuel with potassium to ease water retention"],
-             ["Brown rice","150 g cooked","~35 g carbs · magnesium","Magnesium supports muscle relaxation — directly relevant to cramps"]]},
-    protein:{bg:"linear-gradient(140deg,#fdeef1,#fbd3de)",title:"💪 Protein — repair & stay full",why:"Protein at each meal steadies blood sugar and supports recovery on low-sleep, high-pain days.",
+             ["Brown rice","150 g cooked","~35 g carbs · magnesium","Magnesium supports muscle relaxation, directly relevant to cramps"]]},
+    protein:{bg:"linear-gradient(140deg,#fdeef1,#fbd3de)",title:"💪 Protein, repair & stay full",why:"Protein at each meal steadies blood sugar and supports recovery on low-sleep, high-pain days.",
       items:[["Greek yoghurt","170 g","17 g protein · live cultures","Protein plus probiotics for gut comfort and digestion"],
-             ["Eggs","2 large","12 g protein · vitamin D","Vitamin D deficiency is linked to worse period pain — eggs help top you up"],
+             ["Eggs","2 large","12 g protein · vitamin D","Vitamin D deficiency is linked to worse period pain, eggs help top you up"],
              ["Lentils","150 g cooked","12 g protein · 8 g fibre · iron","Iron + fibre in one bowl: fights fatigue and keeps bowels regular"],
              ["Salmon","120 g","~24 g protein · omega-3","Omega-3s are studied for reducing menstrual cramp intensity"]]},
-    fibre:{bg:"linear-gradient(140deg,#eef8f0,#d9efdf)",title:"🥦 Fibre — your digestion's best friend",why:"Flo Sense flagged that your bloating follows low-fibre days. Spreading fibre through the day is your #1 food lever.",
-      items:[["Kiwi","2 fruits","5 g fibre · vitamin C","Clinically shown to relieve constipation — your gentle bowel helper"],
+    fibre:{bg:"linear-gradient(140deg,#eef8f0,#d9efdf)",title:"🥦 Fibre, your digestion's best friend",why:"Flo Sense flagged that your bloating follows low-fibre days. Spreading fibre through the day is your #1 food lever.",
+      items:[["Kiwi","2 fruits","5 g fibre · vitamin C","Clinically shown to relieve constipation, your gentle bowel helper"],
              ["Broccoli","100 g","2.6 g fibre · folate","Feeds good gut bacteria and supports hormone clearance"],
              ["Spinach","80 g (cooked)","2.2 g fibre · iron · magnesium","Iron for period losses; magnesium for muscle relaxation"],
-             ["Raspberries","100 g","6.5 g fibre","One of the highest-fibre fruits — great for regularity"]]},
-    seeds:{bg:"linear-gradient(140deg,#fdf3e3,#fae4c0)",title:"🌻 Seeds — small doses, real support",why:"Magnesium and omega-3 rich seeds are the most-studied nutrients for cramp relief.",
-      items:[["Pumpkin seeds","20 g","~150 mg magnesium · zinc","Magnesium is studied for reducing cramp severity — your pain-day mineral"],
+             ["Raspberries","100 g","6.5 g fibre","One of the highest-fibre fruits, great for regularity"]]},
+    seeds:{bg:"linear-gradient(140deg,#fdf3e3,#fae4c0)",title:"🌻 Seeds, small doses, real support",why:"Magnesium and omega-3 rich seeds are the most-studied nutrients for cramp relief.",
+      items:[["Pumpkin seeds","20 g","~150 mg magnesium · zinc","Magnesium is studied for reducing cramp severity, your pain-day mineral"],
              ["Ground flaxseed","10 g","~2.7 g omega-3 · lignans","Anti-inflammatory fats plus fibre for smoother digestion"],
-             ["Chia seeds","10 g","3.5 g fibre · omega-3","Forms a gentle gel in the gut — softens bowel symptom days"]]}
+             ["Chia seeds","10 g","3.5 g fibre · omega-3","Forms a gentle gel in the gut, softens bowel symptom days"]]}
   }
 };
 
 const MOVES = {
   swarrangi:[
     ["🚶‍♀️","10-minute walk after meals","Blunts blood-sugar spikes and helps the bloating pattern","high"],
-    ["🏋️‍♀️","Strength training (20–30 min)","Builds the base that steadies energy and mood across your cycle","high"],
-    ["⏭️","Skipping (5–10 min)","Quick cardio lift on low-motivation days — mood boost in minutes","high"],
+    ["🏋️‍♀️","Strength training (20-30 min)","Builds the base that steadies energy and mood across your cycle","high"],
+    ["⏭️","Skipping (5-10 min)","Quick cardio lift on low-motivation days, mood boost in minutes","high"],
     ["👟","10,000 steps","Your baseline for steady energy and better sleep pressure","med"],
-    ["🧘‍♀️","Stretch or yoga flow (10 min)","Downshifts your nervous system — pairs well with low-HRV evenings","low"]
+    ["🧘‍♀️","Stretch or yoga flow (10 min)","Downshifts your nervous system, pairs well with low-HRV evenings","low"]
   ],
   aarohi:[
     ["🚶‍♀️","Gentle 10-minute walk","Keeps digestion moving without stressing your system","high"],
-    ["🧘‍♀️","Restorative yoga or stretching","Relaxes pelvic muscles — a studied helper for cramps","high"],
+    ["🧘‍♀️","Restorative yoga or stretching","Relaxes pelvic muscles, a studied helper for cramps","high"],
     ["🛁","Heat + rest combo (heat pack or warm bath)","Heat rivals ibuprofen for cramp relief in studies","high"],
-    ["🏊‍♀️","Easy swimming or cycling (20 min)","Low-impact movement for days you feel okay — skip near your period","med"],
-    ["👟","6,000–8,000 steps","Movement without overdoing it on pain-prone days","low"]
+    ["🏊‍♀️","Easy swimming or cycling (20 min)","Low-impact movement for days you feel okay, skip near your period","med"],
+    ["👟","6,000-8,000 steps","Movement without overdoing it on pain-prone days","low"]
   ]
 };
 
@@ -352,14 +374,14 @@ const FEEL = {
     ["🌷","Walk in Jardin du Luxembourg","Sunlight + greenery = double mood lift","45 min","#5fa777"],
     ["🛁","Warm bath with salts","Muscles unwind, mind follows","20 min","#d98cb3"],
     ["☎️","Call someone who gets you","Connection is a genuine mood medicine","20 min","#7bb8d9"],
-    ["📖","Read in bed (no phone)","Protects sleep — your #1 pattern","30 min","#a78bda"],
+    ["📖","Read in bed (no phone)","Protects sleep, your #1 pattern","30 min","#a78bda"],
     ["🌱","Water a plant or buy flowers","Tiny ritual, real cheer","5 min","#6db584"]
   ],
   aarohi:[
-    ["✍️","Journaling","Track pain and feelings — your report gets smarter","10 min","#e5698f"],
+    ["✍️","Journaling","Track pain and feelings, your report gets smarter","10 min","#e5698f"],
     ["🎨","Painting or colouring","Gentle focus distracts from pain signals","30 min","#8b7bd8"],
     ["🎧","Calm playlist","Slow music lowers perceived pain intensity","20 min","#f2a65e"],
-    ["🛁","Warm bath","Heat therapy — your highest-value comfort","20 min","#d98cb3"],
+    ["🛁","Warm bath","Heat therapy, your highest-value comfort","20 min","#d98cb3"],
     ["📗","Comfort show or audiobook","Permission to do nothing on hard days","as long as you like","#7bb8d9"],
     ["🧸","Heat pack + blanket corner","Build a cosy recovery spot before you need it","setup 5 min","#e58f6f"],
     ["🌷","Slow walk in the park","Fresh air without pressure","20 min","#5fa777"],
@@ -367,12 +389,36 @@ const FEEL = {
   ]
 };
 
+const CONDITIONS = {
+  swarrangi:[
+    {n:"PMDD (severe PMS)",m:"Worth discussing",why:"Your mood dips and fatigue cluster in the days right before your period, alongside a clear sleep-pattern change.",f:"Track how many days per cycle your mood or energy drops, and bring your report's day-by-day view."},
+    {n:"Iron deficiency",m:"Worth discussing",why:"Repeating low-energy days after poor sleep, plus monthly blood loss, can point at low iron stores.",f:"Ask about a ferritin (iron stores) blood test at your next check-up."},
+    {n:"Thyroid imbalance",m:"Low flag",why:"Fatigue plus a lower HRV can occasionally relate to thyroid function, so it's an easy thing to rule out.",f:"One TSH blood test would settle it. Mention your energy dips."},
+    {n:"PCOS",m:"Low flag",why:"Your cycle length (29 days) is regular, so there is little here pointing at PCOS right now.",f:"Keep logging cycles; revisit only if cycles stretch past 35 days or skin/acne changes."}
+  ],
+  aarohi:[
+    {n:"Endometriosis",m:"Strong flag",why:"Cramps peaking at 7/10 on days 1 and 2, with strong EHG bursts, is the classic pattern worth investigating.",f:"Ask specifically about endometriosis screening. Keep your pain scores per day; doctors find them very useful."},
+    {n:"Thyroid imbalance",m:"Moderate flag",why:"Persistent fatigue, fair-quality sleep and a lower HRV can travel together with an underactive thyroid.",f:"Request a TSH test alongside any other blood work."},
+    {n:"Insulin resistance",m:"Moderate flag",why:"Bloating that follows low-fibre days, plus energy swings, sometimes relates to blood-sugar regulation.",f:"Mention the bloating pattern; ask whether a glucose or HbA1c test makes sense."},
+    {n:"PMDD (severe PMS)",m:"Worth discussing",why:"Your pain sensitivity rises sharply after short nights in the late luteal phase.",f:"Track mood separately from pain for one cycle so the doctor can see both lines."}
+  ]
+};
+
+const DOCTORS = [
+  {name:"Dr. Camille Moreau",emoji:"👩‍⚕️",spec:"Gynaecologist · cycles & hormones",loc:"Paris 8e · Video consultation",rate:"4.9 ⭐ · 214 reviews",exp:"12 yrs experience",bg:"var(--rose-soft)"},
+  {name:"Dr. Elena Rossi",emoji:"🩺",spec:"Gynaecologist · endometriosis & pelvic pain",loc:"Paris 5e · Video consultation",rate:"4.8 ⭐ · 167 reviews",exp:"15 yrs experience",bg:"var(--lav-soft)"},
+  {name:"Dr. Sophie Laurent",emoji:"🧬",spec:"Endocrinologist · PCOS, thyroid & insulin",loc:"Paris 12e · Video consultation",rate:"4.9 ⭐ · 189 reviews",exp:"10 yrs experience",bg:"var(--sage-soft)"},
+  {name:"Dr. Aisha Bèdié",emoji:"🩹",spec:"General practitioner · women's health",loc:"Paris 11e · Video consultation",rate:"4.7 ⭐ · 98 reviews",exp:"8 yrs experience",bg:"var(--peach-soft)"}
+];
+
+let appointments = {swarrangi:[],aarohi:[]};
+
 /* ================= HELPERS ================= */
 const $ = id => document.getElementById(id);
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("show"),2400);}
 function P(){return PROFILES[currentProfile];}
 
-/* profile isolation — explicit if/else so no profile ever sees another's data */
+/* profile isolation, explicit if/else so no profile ever sees another's data */
 function getReportsFor(profileId){
   if(profileId === "swarrangi"){ return PROFILES.swarrangi.reports; }
   else if(profileId === "aarohi"){ return PROFILES.aarohi.reports; }
@@ -383,20 +429,31 @@ function getOrdersFor(profileId){
   else if(profileId === "aarohi"){ return orders.aarohi; }
   else { return []; }
 }
+function getAppointmentsFor(profileId){
+  if(profileId === "swarrangi"){ return appointments.swarrangi; }
+  else if(profileId === "aarohi"){ return appointments.aarohi; }
+  else { return []; }
+}
 
 /* ================= NAV ================= */
 const VIEWS = [
   ["home","Home","🏡"],["cycle","My Cycle","📅"],["intelligence","Flo Sense Intelligence","✨"],
-  ["report","My Health Report","📋"],["symptoms","Manage Symptoms","🥗"],["shop","Patch Shop","🛍️"]
+  ["report","My Health Report","📋"],["symptoms","Manage Symptoms","🥗"],["shop","Shop","🛍️"]
 ];
 const VIEWS_MAP = {home:vHome,cycle:vCycle,intelligence:vIntelligence,report:vReport,symptoms:vSymptoms,shop:vShop,onboarding:vOnboarding};
 let currentView = "home";
 function renderNav(){
   $("nav").innerHTML = VIEWS.map(([id,label,ic])=>
     `<button class="${currentView===id?'active':''}" onclick="go('${id}')">${ic} ${label}</button>`).join("");
-  $("profileSwitch").innerHTML = Object.keys(PROFILES).map(pid=>
-    `<button class="${currentProfile===pid?'on':''}" onclick="switchProfile('${pid}')">${PROFILES[pid].emoji} ${PROFILES[pid].name}</button>`).join("");
+  const p=P();
+  $("profileBtnLabel").textContent = `${p.emoji} ${p.name}`;
+  $("profileList").innerHTML = Object.keys(PROFILES).map(pid=>{
+    const q=PROFILES[pid];
+    return `<button onclick="switchProfile('${pid}')"><span class="av" style="background:${q.color}">${q.emoji}</span><span>${q.name}<small>${q.focus}</small></span>${currentProfile===pid?'<span class="cur">CURRENT</span>':''}</button>`;
+  }).join("");
 }
+function toggleProfileMenu(e){ e.stopPropagation(); $("profileMenu").classList.toggle("open"); }
+document.addEventListener("click",()=>{ const m=$("profileMenu"); if(m) m.classList.remove("open"); });
 function go(view){ currentView = view; render(); window.scrollTo({top:0,behavior:"smooth"}); }
 function switchProfile(pid){
   if(pid===currentProfile) return;
@@ -413,28 +470,31 @@ function vHome(){ return `
       <div class="eyebrow">🌸 Introducing Flo Sense</div>
       <h1>Your health. Your <span>rhythm</span>. Your <span>insights</span>.</h1>
       <p class="lede">Go beyond tracking your cycle. Understand the patterns behind how you feel.</p>
-      <p class="lede" style="font-size:14.5px">Flo Sense pairs your cycle history and daily symptoms with gentle wearable data — a wrist <b>Flo Sense Band</b> and a soft abdominal <b>Flo Sense Patch</b> — and turns it into patterns you can act on, and reports your doctor will love.</p>
+      <p class="lede" style="font-size:14.5px">Flo Sense pairs your cycle history and daily symptoms with gentle signals from the soft abdominal <b>Flo Sense Patch</b>, then turns them into patterns you can act on and reports your doctor will love.</p>
       <div class="hero-cta">
         <button class="btn btn-primary" onclick="go('onboarding')">✨ Get Started</button>
-        <button class="btn btn-ghost" onclick="go('cycle')">⌚ Go to my device</button>
+        <button class="btn btn-ghost" onclick="go('cycle')">🩹 Go to my device</button>
       </div>
     </div>
     <div class="devices-art">
-      <div class="art-card art-band"><div><span class="art-emoji">⌚</span><b>Flo Sense Band</b><small>Heart rate · HRV · sleep · temperature</small></div></div>
-      <div class="art-card art-patch"><div><span class="art-emoji">🩹</span><b>Flo Sense Patch</b><small>Soft abdominal patch · experimental EHG</small></div></div>
-      <div class="badge-float">✨ Pattern detected: sleep ↔ energy</div>
+      <div style="text-align:center">
+        <img class="hero-img" src="images/patch.png" alt="Flo Sense Patch">
+        <b style="display:block;margin-top:12px;font-size:15px">Flo Sense Patch</b>
+        <small style="color:var(--plum-soft);font-size:12px">Cramp signals · temperature · heart rate · EHG</small>
+      </div>
+      <div class="badge-float" style="top:6%">✨ Pattern detected: cramps ↔ cycle</div>
     </div>
   </section>
 
   <div class="grid g3" style="margin-top:34px">
-    <div class="card benefit"><div class="ic" style="background:var(--rose-soft)">📅</div><div><h4>Understand your cycle</h4><p>Day-by-day rhythm, phases and predictions that learn from you — not just a calendar.</p></div></div>
-    <div class="card benefit"><div class="ic" style="background:var(--lav-soft)">🔍</div><div><h4>Discover patterns</h4><p>Your wearable data meets your symptom logs. Flo Sense surfaces the repeating stories hiding inside them.</p></div></div>
-    <div class="card benefit"><div class="ic" style="background:var(--sage-soft)">🩺</div><div><h4>Better doctor conversations</h4><p>Walk into appointments with a clear, structured health report — no more "I can't remember when it started."</p></div></div>
+    <div class="card benefit"><div class="ic" style="background:var(--rose-soft)">📅</div><div><h4>Understand your cycle</h4><p>Day-by-day rhythm, phases and predictions that learn from you, not just a calendar.</p></div></div>
+    <div class="card benefit"><div class="ic" style="background:var(--lav-soft)">🔍</div><div><h4>Discover patterns</h4><p>Your patch data meets your symptom logs. Flo Sense surfaces the repeating stories hiding inside them.</p></div></div>
+    <div class="card benefit"><div class="ic" style="background:var(--sage-soft)">🩺</div><div><h4>Better doctor conversations</h4><p>Walk into appointments with a clear, structured health report. No more "I can't remember when it started."</p></div></div>
   </div>
 
   <div class="value-prop">
     "Your body communicates through patterns. FLO SENSE helps you understand them."
-    <small>— The idea behind Flo Sense: evolving Flo from period tracking into women's health intelligence. (Independent concept — all data in this demo is simulated.)</small>
+    <small>The idea behind Flo Sense: evolving Flo from period tracking into women's health intelligence.</small>
   </div>`; }
 
 /* ================= VIEW: ONBOARDING ================= */
@@ -444,30 +504,30 @@ function vOnboarding(){
   const chips = OB_STEPS.map((s,i)=>`<div class="step-chip ${i<obStep?'done':i===obStep?'now':''}"><span class="n">${i<obStep?'✓':i+1}</span>${s}</div>`).join("");
   let body = "";
   if(obStep===0) body = `
-    <h3>🔎 Looking for your devices…</h3>
-    <p class="sub">Make sure your Flo Sense Band is on your wrist and the Patch is nearby.</p>
+    <h3>🔎 Looking for your device…</h3>
+    <p class="sub">Make sure your Flo Sense Patch is nearby and charged.</p>
     <div class="progress"><i id="obBar"></i></div>
     <div class="log-line" id="obLog"></div>
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-primary" id="obBtn" onclick="obScan()">🔍 Start scanning</button>
     </div>`;
   else if(obStep===1) body = `
-    <h3>🤝 Connect to "Flo Sense Band 042" and "Flo Sense Patch 011"</h3>
-    <p class="sub">This is a simulation — no real hardware is being contacted.</p>
+    <h3>🤝 Connect to "Flo Sense Patch 011"</h3>
+    <p class="sub">This is a simulation, no real hardware is being contacted.</p>
     <div class="progress"><i id="obBar"></i></div>
     <div class="log-line" id="obLog"></div>
     <div style="margin-top:16px"><button class="btn btn-primary" onclick="obConnect()">🔗 Connect devices</button></div>`;
   else if(obStep===2) body = `
     <div class="device-vis">
       <div class="card" style="text-align:center">
-        <div class="patch-illu">🧘‍♀️</div>
+        <img class="patch-img" src="images/patch.png" alt="Flo Sense Patch">
         <h4>Where the patch goes</h4>
-        <p class="sub" style="margin:8px auto 0">Lower abdomen, 2–3 cm below the belly button, on clean dry skin. Smooth it flat — the electrodes must fully touch the skin.</p>
+        <p class="sub" style="margin:8px auto 0">Lower abdomen, 2 to 3 cm below the belly button, on clean dry skin. Smooth it flat so the electrodes fully touch the skin.</p>
       </div>
       <div class="card">
         <h4>📋 Placement checklist</h4>
         ${["Clean & dry the skin, no lotion","Peel the adhesive backing","Place below the navel, press 10 s","Check the edges are sealed"].map(x=>`<div class="metric"><span>${x}</span><span>✅</span></div>`).join("")}
-        <p class="sub" style="margin-top:10px;font-size:12.5px">The patch is a research concept for experimental electrohysterography (EHG) — it listens, it never stimulates.</p>
+        <p class="sub" style="margin-top:10px;font-size:12.5px">The patch listens to your body's natural signals. It never stimulates.</p>
       </div>
     </div>
     <div style="margin-top:16px"><button class="btn btn-primary" onclick="obNext()">Positioned ✔</button></div>`;
@@ -485,11 +545,10 @@ function vOnboarding(){
     <div style="text-align:center;padding:20px 0">
       <div style="font-size:70px">🎉</div>
       <h3 style="margin:10px 0 6px">You're connected!</h3>
-      <p class="sub" style="margin:0 auto">Both devices are synced. Your insights are ready.</p>
+      <p class="sub" style="margin:0 auto">Your patch is synced. Your insights are ready.</p>
       <div class="grid g2" style="margin-top:22px;text-align:left">
-        <div class="metric"><span>⌚ Band battery</span><b>82%</b></div>
         <div class="metric"><span>🩹 Patch battery</span><b>${P().battery}%</b></div>
-        <div class="metric"><span>📶 Signal quality</span><b>96% — Excellent</b></div>
+        <div class="metric"><span>📶 Signal quality</span><b>96%, Excellent</b></div>
         <div class="metric"><span>🕒 Last sync</span><b>just now</b></div>
       </div>
       <div style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -498,9 +557,9 @@ function vOnboarding(){
       </div>
     </div>`;
   return `
-    <div class="eyebrow">⌚ Device onboarding</div>
+    <div class="eyebrow">🩹 Device onboarding</div>
     <h2 class="title">Let's meet your Flo Sense devices</h2>
-    <p class="sub">Six quick steps. Everything here is beautifully simulated — no real hardware involved.</p>
+    <p class="sub">Six quick steps. Everything here is beautifully simulated, no real hardware involved.</p>
     <div class="steps">${chips}</div>
     <div class="card">${body}</div>`;
 }
@@ -515,19 +574,19 @@ function obAnim(lines, done){
   },130);
 }
 function obScan(){
-  obAnim(["Scanning for nearby Flo Sense devices…","📡 Found: Flo Sense Band 042 (BLE, strong signal)","📡 Found: Flo Sense Patch 011 (BLE, strong signal)","Tap continue to pair."],()=>{toast("Found 2 devices ✨");const b=$("obBtn");b.disabled=false;b.textContent="Continue →";b.onclick=()=>obNext();});
+  obAnim(["Scanning for nearby Flo Sense devices…","📡 Found: Flo Sense Patch 011 (BLE, strong signal)","Tap continue to pair."],()=>{toast("Found your patch ✨");const b=$("obBtn");b.disabled=false;b.textContent="Continue →";b.onclick=()=>obNext();});
 }
 function obConnect(){
-  obAnim(["Requesting secure pairing…","🔑 Pairing keys exchanged","⌚ Flo Sense Band 042 — connected","🩹 Flo Sense Patch 011 — connected"],()=>obNext());
+  obAnim(["Requesting secure pairing…","🔑 Pairing keys exchanged","🩹 Flo Sense Patch 011, connected"],()=>obNext());
 }
 function obSignal(){
-  obAnim(["Reading electrodes…","Electrode contact: 4/4 good","Signal noise: low","📶 Quality: 96% — Excellent"],()=>obNext());
+  obAnim(["Reading electrodes…","Electrode contact: 4/4 good","Signal noise: low","📶 Quality: 96%, Excellent"],()=>obNext());
 }
 function obSync(){
-  obAnim(["Uploading last 7 nights of sleep…","Uploading heart-rate & HRV series…","Uploading patch EHG segments…","✨ Sync complete — 14 days of data"],()=>obNext());
+  obAnim(["Uploading last 7 nights of sleep…","Uploading heart-rate & HRV series…","Uploading patch EHG segments…","✨ Sync complete, 14 days of data"],()=>obNext());
 }
 function obNext(){ obStep=Math.min(obStep+1,5); render(); }
-function finishConnect(){ connected=true; toast("Devices connected ⌚🩹"); go("cycle"); }
+function finishConnect(){ connected=true; toast("Patch connected 🩹"); go("cycle"); }
 
 /* ================= VIEW: CYCLE ================= */
 function vCycle(){
@@ -544,7 +603,7 @@ function vCycle(){
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-soft btn-sm" onclick="go('symptoms')">🥗 Manage my symptoms</button>
       <button class="btn btn-soft btn-sm" onclick="go('intelligence')">✨ Flo Sense Intelligence</button>
-      ${connected?"":`<button class="btn btn-ghost btn-sm" onclick="go('onboarding')">🔗 Connect my device</button>`}
+      ${connected?"":`<button class="btn btn-ghost btn-sm" onclick="go('onboarding')">🔗 Connect my patch</button>`}
     </div>
   </div>
 
@@ -566,7 +625,7 @@ function vCycle(){
           <div class="metric"><span>🩸 Next period</span><b>${p.nextPeriod}</b></div>
           <div class="metric"><span>📏 Average cycle</span><b>${p.cycleLength} days</b></div>
           <div class="metric"><span>⏳ Average period</span><b>${p.periodLength} days</b></div>
-          <div class="metric"><span>⌚ Device</span><b>${connected?"Connected 🟢":"Not connected"}</b></div>
+          <div class="metric"><span>🩹 Patch</span><b>${connected?"Connected 🟢":"Not connected"}</b></div>
         </div>
       </div>
       <div class="cyclebar">
@@ -583,9 +642,9 @@ function vCycle(){
 
     <div class="card">
       <h3>How are you feeling today? 💗</h3>
-      <p class="sub">Tap anything you notice — it feeds your patterns and your reports.</p>
+      <p class="sub">Tap anything you notice, it feeds your patterns and your reports.</p>
       <div class="chip-log">
-        ${["🩸 Flow: light","🩸 Flow: medium","😖 Cramps","🤍 Clear skin","😃 Good mood","😔 Low mood","⚡ High energy","🥱 Low energy","😴 Slept badly","🍲 Bloated","🤕 Headache","🏃 Exercised"].map(c=>`<button onclick="toast('Logged — thank you 💗')">${c}</button>`).join("")}
+        ${["🩸 Flow: light","🩸 Flow: medium","😖 Cramps","🤍 Clear skin","😃 Good mood","😔 Low mood","⚡ High energy","🥱 Low energy","😴 Slept badly","🍲 Bloated","🤕 Headache","🏃 Exercised"].map(c=>`<button onclick="toast('Logged, thank you 💗')">${c}</button>`).join("")}
       </div>
       <div class="grid g2" style="margin-top:22px">
         <div class="stat" style="background:var(--rose-bg)"><small>🌸 Your focus</small><b style="font-size:16px">${p.focus}</b><span>Flo Sense tailors your advice around this</span></div>
@@ -621,18 +680,15 @@ function vIntelligence(){
   return `
   <div class="eyebrow">✨ Flo Sense Intelligence</div>
   <h2 class="title">What your body whispered this week</h2>
-  <p class="sub">Wearable signals + your symptom logs, turned into patterns. All data simulated for the demo.</p>
+  <p class="sub">Patch signals + your symptom logs, turned into patterns. All data simulated for the demo.</p>
 
   <div class="grid g4" style="margin-top:22px">
-    <div class="metric-card" style="background:linear-gradient(150deg,#fff,var(--rose-bg))"><div class="top"><span>❤️ Heart rate</span><span class="tag rose">resting</span></div><div class="val">${b.hr}<small> bpm</small></div>${spark([66,70,68,72,67,69,71,68,66,70,69,68],"#e5698f")}</div>
-    <div class="metric-card" style="background:linear-gradient(150deg,#fff,var(--lav-soft))"><div class="top"><span>📈 HRV</span><span class="tag lav">recovery</span></div><div class="val">${b.hrv}<small> ms</small></div>${spark([58,56,52,55,50,48,51,47,49,53,52,50],"#8b7bd8")}</div>
-    <div class="metric-card" style="background:linear-gradient(150deg,#fff,var(--peach-soft))"><div class="top"><span>🌡️ Skin temp</span><span class="tag peach">vs baseline</span></div><div class="val">${b.temp}</div>${spark([1,2,1.5,3,2.5,4,3.5,5,4.5,3,3.5,5],"#f2a65e")}</div>
-    <div class="metric-card" style="background:linear-gradient(150deg,#fff,var(--sage-soft))"><div class="top"><span>😴 Sleep</span><span class="tag sage">${b.sleepQ}</span></div><div class="val" style="font-size:22px">${b.sleep}</div>${spark([62,71,68,59,65,73,70,61,58,66,72,69],"#5fa777")}</div>
+    <div class="metric-card" style="background:linear-gradient(150deg,#fff,var(--rose-bg))"><div class="top"><span>🩹 Cramp signals</span><span class="tag rose">EHG + logs</span></div><div class="val" style="font-size:22px">${b.cramp}</div>${spark(currentProfile==="swarrangi"?[2,3,2,4,3,2,3,3,4,2,3,3]:[4,5,4,6,5,7,6,5,7,6,5,6],"#e5698f")}<small style="color:var(--plum-soft);font-size:11.5px;display:block;margin-top:6px">Intensity your uterus's electrical activity suggests, matched against your logged pain</small></div>
+    <div class="metric-card" style="background:linear-gradient(150deg,#fff,var(--peach-soft))"><div class="top"><span>🌡️ Skin temperature</span><span class="tag peach">vs baseline</span></div><div class="val">${b.temp}</div>${spark([1,2,1.5,3,2.5,4,3.5,5,4.5,3,3.5,5],"#f2a65e")}<small style="color:var(--plum-soft);font-size:11.5px;display:block;margin-top:6px">Your baseline is <b>${b.baseline}</b>, learned over your first 14 days of wear</small></div>
+    <div class="metric-card" style="background:linear-gradient(150deg,#fff,var(--rose-bg))"><div class="top"><span>❤️ Heart rate</span><span class="tag rose">resting</span></div><div class="val">${b.hr}<small> bpm</small></div>${spark([66,70,68,72,67,69,71,68,66,70,69,68],"#e5698f")}<small style="color:var(--plum-soft);font-size:11.5px;display:block;margin-top:6px">Heart-rate spikes on high-pain days are one of the patterns Flo Sense watches</small></div>
+    <div class="metric-card" style="background:linear-gradient(150deg,#fff,var(--lav-soft))"><div class="top"><span>📈 HRV</span><span class="tag lav">what is HRV?</span></div><div class="val">${b.hrv}<small> ms</small></div>${spark([58,56,52,55,50,48,51,47,49,53,52,50],"#8b7bd8")}<small style="color:var(--plum-soft);font-size:11.5px;display:block;margin-top:6px"><b>HRV = heart rate variability:</b> the tiny variation in time between heartbeats. Higher usually means your body is relaxed and recovering well; lower can mean stress or strain</small></div>
   </div>
   <div class="grid g2" style="margin-top:16px">
-    <div class="metric-card"><div class="top"><span>🏃 Activity</span><span class="tag rose">steps today</span></div><div class="val">${b.steps.toLocaleString()}<small> steps</small></div>
-      <div class="progress" style="margin-top:12px"><i style="width:${Math.min(100,b.steps/100)}%"></i></div>
-      <small style="color:var(--plum-soft);font-size:12px">${b.steps>=8000?"Great pace — you're above 80% of your goal 💪":"A short 10-minute walk would top this up nicely 🚶‍♀️"}</small></div>
     <div class="card" style="box-shadow:var(--shadow)">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <h3 style="font-size:17px">🩹 Flo Sense Patch</h3>
@@ -642,7 +698,7 @@ function vIntelligence(){
         <div class="patch-illu" style="width:96px;height:96px;font-size:42px">🩹</div>
         <div>
           <div class="metric"><span>Battery</span><b>${p.battery}% ${p.battery<70?"🔌 (charge soon)":""}</b></div>
-          <div class="metric"><span>Signal quality</span><b>96% — Excellent</b></div>
+          <div class="metric"><span>Signal quality</span><b>96%, Excellent</b></div>
           <div class="metric"><span>Last sync</span><b id="syncTime">just now</b></div>
         </div>
       </div>
@@ -651,7 +707,7 @@ function vIntelligence(){
           <polyline points="${ehg.split(",").map((v,i)=>`${(i/31)*320},${105-v*4}`).join(" ")}" fill="none" stroke="#8b7bd8" stroke-width="2"/>
         </svg>
       </div>
-      <p class="sub" style="font-size:11.5px;margin-top:8px">Experimental electrohysterography (EHG) — the patch listens to the uterus's natural electrical activity. Research concept, fully simulated.</p>
+      <p class="sub" style="font-size:11.5px;margin-top:8px">Experimental electrohysterography (EHG), the patch listens to the uterus's natural electrical activity. Research concept, fully simulated.</p>
       <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
         <button class="btn btn-soft btn-sm" onclick="toast('Patch re-synced ✨');const s=document.getElementById('syncTime');if(s)s.textContent='just now'">🔄 Re-sync now</button>
         <button class="btn btn-ghost btn-sm" onclick="toast('Placement check passed: 4/4 electrodes in contact ✅')">🩹 Check placement</button>
@@ -668,7 +724,7 @@ function vIntelligence(){
         <div class="conf"><span>${i.conf}%</span><div class="bar"><i style="width:${i.conf}%"></i></div><span>confidence</span></div></div>
       </div>`).join("")}
   </div>
-  <div class="note">🧪 These insights are AI-assisted suggestions from simulated data, created for this concept demo. They are not diagnoses — always check with a healthcare professional.</div>`;
+  <div class="note">🧪 These insights are AI-assisted suggestions from simulated data, created for this concept demo. They are not diagnoses, always check with a healthcare professional.</div>`;
 }
 
 /* ================= VIEW: REPORT ================= */
@@ -678,19 +734,19 @@ function vReport(){
   return `
   <div class="eyebrow">📋 My Health Report</div>
   <h2 class="title">${p.emoji} ${p.name}, here's your story so far</h2>
-  <p class="sub">Structured, doctor-friendly summaries of your cycle, symptoms and wearable data. Each profile sees only its own reports — your data stays yours.</p>
+  <p class="sub">Structured, doctor-friendly summaries of your cycle, symptoms and wearable data. Each profile sees only its own reports, your data stays yours.</p>
 
   <div class="card" style="margin-top:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
     <div class="avatar" style="background:${p.color}">${p.emoji}</div>
     <div style="flex:1;min-width:200px">
-      <b>${p.name} — demo profile</b><br>
+      <b>${p.name}, demo profile</b><br>
       <small style="color:var(--plum-soft)">Focus: ${p.focus} · Cycle day ${p.cycleDay} · ${reps.length} saved report${reps.length===1?"":"s"}</small>
     </div>
     <button class="btn btn-primary btn-sm" onclick="generateReport()">➕ Generate new report</button>
     <button class="btn btn-ghost btn-sm" onclick="togglePrev(this)">👀 View previous reports</button>
   </div>
   <div id="prevReports" style="display:none;margin-top:18px">
-    <h3 style="font-size:17px;margin-bottom:12px">🗂️ Previous reports — ${p.name} only</h3>
+    <h3 style="font-size:17px;margin-bottom:12px">🗂️ Previous reports, ${p.name} only</h3>
     ${reps.length?reps.map((r,i)=>`
       <div class="report-card" id="rc${i}">
         <h4 onclick="this.parentElement.classList.toggle('open')" style="cursor:pointer">
@@ -699,7 +755,7 @@ function vReport(){
         <div class="report-body">
           <div class="blk"><b>Summary</b><br>${r.summary}</div>
           <div class="blk lav"><b>🩹 Symptoms logged</b><ul>${r.symptoms.map(s=>`<li>${s}</li>`).join("")}</ul></div>
-          <div class="blk sage"><b>⌚ Wearable & patch data</b><ul>${r.wearable.map(s=>`<li>${s}</li>`).join("")}</ul></div>
+          <div class="blk sage"><b>🩹 Patch data</b><ul>${r.wearable.map(s=>`<li>${s}</li>`).join("")}</ul></div>
           <div class="blk"><b>✨ Patterns Flo Sense found</b><ul>${r.ai.map(s=>`<li>${s}</li>`).join("")}</ul></div>
           <div class="blk lav"><b>❓ Questions to ask your doctor</b><ul>${r.questions.map(s=>`<li>${s}</li>`).join("")}</ul></div>
           <button class="btn btn-soft btn-sm" onclick="window.print()">🖨️ Print / save as PDF</button>
@@ -707,7 +763,24 @@ function vReport(){
       </div>`).join("")
     :`<div class="card" style="text-align:center;color:var(--plum-soft)">🌱 No previous reports yet for ${p.name}. Generate your first one!</div>`}
   </div>
-  <div class="note">🔒 Privacy by design: switching profiles in the top bar filters every report with an if/else check — ${PROFILES.swarrangi.name} never sees ${PROFILES.aarohi.name}'s reports, and vice versa. (Reports are per-profile for the demo and reset on reload.)</div>`;
+  <div id="conditionsBlock">
+    <div class="eyebrow" style="margin-top:34px">🩺 Possible conditions to concentrate on</div>
+    <h2 class="title" style="font-size:22px">Based on your symptoms, discuss these with your doctor</h2>
+    <p class="sub">Flo Sense does not diagnose. This list simply ranks what your symptom and signal patterns most resemble, so your conversation starts in the right place.</p>
+    <div class="grid g2" style="margin-top:16px">
+      ${CONDITIONS[currentProfile].map(c=>`
+        <div class="cond" style="border-top-color:${c.m.includes("Strong")?"var(--rose)":c.m.includes("Moderate")?"var(--peach)":"var(--lav)"}">
+          <h4>${c.n}<span class="tag ${c.m.includes("Strong")?"rose":c.m.includes("Moderate")?"peach":"lav"}">${c.m}</span></h4>
+          <p><b>Why it's on your list:</b> ${c.why}</p>
+          <div class="focus">🎯 <b>What to concentrate on:</b> ${c.f}</div>
+        </div>`).join("")}
+    </div>
+    <div style="margin-top:20px;text-align:center">
+      <button class="btn btn-primary" onclick="goDoctors()">🩺 Book a doctor's appointment</button>
+      <p class="sub" style="font-size:12px;margin:10px auto 0">Video consultation · €10 · your report travels with you</p>
+    </div>
+  </div>
+  <div class="note">🔒 Privacy by design: switching profiles in the top bar filters every report with an if/else check, so ${PROFILES.swarrangi.name} never sees ${PROFILES.aarohi.name}'s reports and vice versa. (Reports are per-profile for the demo and reset on reload.)</div>`;
 }
 function togglePrev(btn){
   const el=$("prevReports"); const open=el.style.display!=="none";
@@ -717,10 +790,10 @@ function togglePrev(btn){
 function generateReport(){
   const p=P();
   const d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-  const rep={date:d,title:`Cycle Day ${p.cycleDay} — Today's snapshot`,
+  const rep={date:d,title:`Cycle Day ${p.cycleDay}, Today's snapshot`,
     summary:`Generated for ${p.name} on ${d}. Focus areas: ${p.focus}. This snapshot combines today's log with the last ${currentProfile==="swarrangi"?"14":"7"} days of simulated wearable data.`,
     symptoms:[`Phase: ${p.phase} (day ${p.cycleDay} of ${p.cycleLength})`,"Today's quick logs appear here as you tap them on My Cycle"],
-    wearable:[`Heart rate: ${p.band.hr} bpm`,`HRV: ${p.band.hrv} ms`,`Skin temperature: ${p.band.temp} vs baseline`,`Sleep: ${p.band.sleep} (${p.band.sleepQ})`,`Steps: ${p.band.steps.toLocaleString()}`,`Patch battery: ${p.battery}% · signal 96%`],
+    wearable:[`Heart rate: ${p.band.hr} bpm`,`HRV: ${p.band.hrv} ms`,`Skin temperature: ${p.band.temp} vs your ${p.band.baseline} baseline`,`Cramp signal: ${p.band.cramp} intensity`,`Patch battery: ${p.battery}% · signal 96%`],
     ai:p.insights.map(i=>`${i.t} (${i.conf}% confidence)`),
     questions:p.reports[0]?p.reports[0].questions:["Share this report with your doctor and add your own questions."]};
   if(currentProfile==="swarrangi"){ PROFILES.swarrangi.reports.unshift(rep); }
@@ -728,6 +801,8 @@ function generateReport(){
   toast("New report generated for "+p.name+" 📋✨");
   render(); const el=$("prevReports"); if(el){el.style.display="block";}
 }
+
+function goDoctors(){ go('shop'); setTimeout(()=>{ const el=document.getElementById("doctors"); if(el) el.scrollIntoView({behavior:"smooth"}); },80); }
 
 /* ================= VIEW: SYMPTOMS ================= */
 function vSymptoms(){
@@ -743,19 +818,19 @@ function vSymptoms(){
   const priLabel={high:"HIGH PRIORITY 🔥",med:"MEDIUM PRIORITY ⭐",low:"LOW PRIORITY 🌿"};
   return `
   <div class="eyebrow">🥗 Manage your symptoms</div>
-  <h2 class="title">Food, movement & feel-good — for ${p.emoji} ${p.name}</h2>
+  <h2 class="title">Food, movement & feel-good, for ${p.emoji} ${p.name}</h2>
   <p class="sub">${f.note}</p>
 
   <h3 style="margin:26px 0 14px;font-size:19px">🍽️ Your food chart</h3>
   <div class="grid g2">
     ${foodCard("carbs")}${foodCard("protein")}${foodCard("fibre")}${foodCard("seeds")}
   </div>
-  <div class="note">⚖️ Portions are common nutrition values written for this demo — please have a nutritionist or doctor confirm them before treating this as real advice.</div>
+  <div class="note">⚖️ Portions are common nutrition values written for this demo, please have a nutritionist or doctor confirm them before treating this as real advice.</div>
 
-  <h3 style="margin:34px 0 14px;font-size:19px">🏃‍♀️ Move your body — sorted by what helps most</h3>
+  <h3 style="margin:34px 0 14px;font-size:19px">🏃‍♀️ Move your body, sorted by what helps most</h3>
   ${moves.map(m=>`<div class="move-item"><span class="ic">${m[0]}</span><span><b>${m[1]}</b><small>${m[2]}</small></span><span class="pri ${m[3]}">${priLabel[m[3]]}</span></div>`).join("")}
 
-  <h3 style="margin:34px 0 14px;font-size:19px">💖 Feel-good menu — pick one, any one</h3>
+  <h3 style="margin:34px 0 14px;font-size:19px">💖 Feel-good menu, pick one, any one</h3>
   <div class="feel-grid">
     ${FEEL[currentProfile].map(x=>`<div class="feel" style="background:linear-gradient(140deg,${x[4]},${x[4]}cc)"><span class="em">${x[0]}</span><b>${x[1]}</b><small>${x[2]} · ⏱ ${x[3]}</small></div>`).join("")}
   </div>
@@ -766,20 +841,20 @@ function vSymptoms(){
 function vShop(){
   const p=P(), mine=getOrdersFor(currentProfile);
   return `
-  <div class="eyebrow">🛍️ Flo Sense Patch Shop</div>
-  <h2 class="title">Meet the Flo Sense Patch</h2>
-  <p class="sub">The soft, flexible abdominal wearable at the heart of Flo Sense — designed for experimental EHG signal collection, comfortably worn through the day.</p>
+  <div class="eyebrow">🛍️ Flo Sense Shop</div>
+  <h2 class="title">Buy a patch · Book a doctor</h2>
+  <p class="sub">The soft, flexible abdominal wearable at the heart of Flo Sense, designed for experimental EHG signal collection, comfortably worn through the day.</p>
 
   <div class="shop-grid" style="margin-top:24px">
     <div class="product-art">
-      <div class="big">🩹</div>
+      <img class="shop-img" src="images/patch.png" alt="Flo Sense Patch" style="box-shadow:none;padding:24px">
       <div style="position:absolute;bottom:18px;left:0;right:0;text-align:center">
         <span class="tag rose">Premium · Flexible · Skin-safe adhesive</span>
       </div>
       <div style="position:absolute;top:16px;right:16px;background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:var(--rose);box-shadow:var(--shadow)">✨ New</div>
     </div>
     <div class="card">
-      <div class="row" style="border:none;padding-top:0"><span style="font-size:15px;font-weight:800">Flo Sense Patch — Starter Kit</span><span class="price">€49</span></div>
+      <div class="row" style="border:none;padding-top:0"><span style="font-size:15px;font-weight:800">Flo Sense Patch, Starter Kit</span><span class="price">€49</span></div>
       <p class="sub" style="font-size:13.5px">A flexible abdominal patch concept with skin-contact electrodes for experimental electrohysterography (EHG). It listens to your body's natural uterine electrical activity and syncs gently to the Flo Sense app. Fully simulated in this demo.</p>
       <ul class="inc">
         <li>1 × Flo Sense Patch (soft, flexible, water-resistant concept design)</li>
@@ -789,13 +864,31 @@ function vShop(){
         <li>Free delivery · 30-day returns</li>
       </ul>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="openCheckout()">🛍️ Buy patch — €49</button>
-        <button class="btn btn-ghost" onclick="go('onboarding')">🔗 I already have one — connect it</button>
+        <button class="btn btn-primary" onclick="openCheckout()">🛍️ Buy patch, €49</button>
+        <button class="btn btn-ghost" onclick="go('onboarding')">🔗 I already have one, connect it</button>
       </div>
     </div>
   </div>
 
-  <h3 style="margin:34px 0 6px;font-size:19px">📦 My orders — ${p.emoji} ${p.name} only</h3>
+  <div id="doctors">
+    <h3 style="margin:34px 0 6px;font-size:19px">🩺 Book a doctor's appointment</h3>
+    <p class="sub" style="font-size:13px">Video consultation · €10 · bring your Flo Sense report with one tap.</p>
+    <div style="margin-top:14px">
+      ${DOCTORS.map((d,i)=>`
+        <div class="doctor">
+          <span class="av" style="background:${d.bg}">${d.emoji}</span>
+          <span><b>${d.name}</b><small>${d.spec}</small><small>📍 ${d.loc} · ${d.exp}</small></span>
+          <span class="rate">${d.rate}</span>
+          <button class="btn btn-primary btn-sm" onclick="bookDoctor(${i})">Book · €10</button>
+        </div>`).join("")}
+    </div>
+    <h3 style="margin:26px 0 6px;font-size:17px">🗓️ My appointments, ${p.emoji} ${p.name} only</h3>
+    ${getAppointmentsFor(currentProfile).length?getAppointmentsFor(currentProfile).map(a=>`
+      <div class="order"><span>🩺 <b>${a.doc}</b></span><span>${a.when} · video call</span><span class="tag sage">€10 · paid ✅</span></div>`).join("")
+    :`<div class="card" style="text-align:center;color:var(--plum-soft);margin-top:10px">📅 No appointments yet for ${p.name}.</div>`}
+  </div>
+
+  <h3 style="margin:34px 0 6px;font-size:19px">📦 My orders, ${p.emoji} ${p.name} only</h3>
   <p class="sub" style="font-size:13px">Demo checkout: orders live for this session and reset on reload.</p>
   <div id="orderList">
     ${mine.length?mine.map(o=>`
@@ -807,10 +900,10 @@ function vShop(){
 function openCheckout(){
   const p=P();
   $("modal").innerHTML=`
-    <h3>🛍️ Checkout — demo</h3>
+    <h3>🛍️ Checkout, demo</h3>
     <p class="sub" style="font-size:13px">Buying for ${p.emoji} ${p.name}'s profile. Nothing is really charged.</p>
     <div style="margin:14px 0">
-      <div class="row"><span>Flo Sense Patch — Starter Kit × 1</span><span>€49.00</span></div>
+      <div class="row"><span>Flo Sense Patch, Starter Kit × 1</span><span>€49.00</span></div>
       <div class="row"><span>Delivery (Paris, France)</span><span style="color:var(--sage);font-weight:700">Free 🎉</span></div>
       <div class="row total"><span>Total</span><span>€49.00</span></div>
     </div>
@@ -827,7 +920,7 @@ function payNow(btn){
   setTimeout(()=>{
     const eta=new Date(Date.now()+4*864e5).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
     const addrVal=$("coAddr").value;
-    const o={item:"Flo Sense Patch — Starter Kit",qty:1,total:"€49.00",date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}),eta,addr:addrVal.split(",")[1]?addrVal.split(",")[1].trim():addrVal};
+    const o={item:"Flo Sense Patch, Starter Kit",qty:1,total:"€49.00",date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}),eta,addr:addrVal.split(",")[1]?addrVal.split(",")[1].trim():addrVal};
     if(currentProfile==="swarrangi"){ orders.swarrangi.push(o); }
     else if(currentProfile==="aarohi"){ orders.aarohi.push(o); }
     $("modal").innerHTML=`
@@ -835,7 +928,7 @@ function payNow(btn){
         <div style="font-size:64px">🎉</div>
         <h3>Order confirmed!</h3>
         <p class="sub" style="margin:8px 0 16px">Your Flo Sense Patch is on its way, ${p.name}.</p>
-        <div class="row"><span>🩹 Flo Sense Patch — Starter Kit</span><span>€49.00</span></div>
+        <div class="row"><span>🩹 Flo Sense Patch, Starter Kit</span><span>€49.00</span></div>
         <div class="row"><span>📦 Estimated delivery</span><b>${eta}</b></div>
         <div class="row"><span>📍 Delivering to</span><b>Paris, France</b></div>
         <div style="display:flex;gap:10px;margin-top:16px;justify-content:center;flex-wrap:wrap">
@@ -843,8 +936,55 @@ function payNow(btn){
           <button class="btn btn-ghost" onclick="closeModal();go('shop')">View my orders</button>
         </div>
       </div>`;
-    toast("Payment simulated — order added to "+p.name+"'s orders ✅");
+    toast("Payment simulated, order added to "+p.name+"'s orders ✅");
   },1200);
+}
+function bookDoctor(i){
+  const p=P(), d=DOCTORS[i];
+  const days=[1,2,3].map(off=>new Date(Date.now()+off*864e5).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}));
+  $("modal").innerHTML=`
+    <h3>🩺 Book ${d.name}</h3>
+    <p class="sub" style="font-size:13px">${d.spec} · ${d.rate}</p>
+    <div style="margin:14px 0">
+      <div class="row"><span>Video consultation</span><span>€10.00</span></div>
+      <div class="row total"><span>Total</span><span>€10.00</span></div>
+    </div>
+    <div class="field"><label>Pick a day</label>
+      <div class="chip-log">${days.map((dd,j)=>`<button id="slot${j}" onclick="pickSlot(${j},'${dd}')">${dd}</button>`).join("")}</div>
+    </div>
+    <div class="field"><label>Time</label><input id="apTime" value="10:30"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:12px" id="apPay" onclick="payAppointment(${i})" disabled>💳 Pay €10.00</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="closeModal()">Cancel</button>`;
+  $("modalBg").classList.add("show");
+}
+let pickedSlot=null;
+function pickSlot(j,dd){
+  pickedSlot=dd;
+  [0,1,2].forEach(k=>{const b=$("slot"+k); if(b) b.style.borderColor=k===j?"var(--rose)":"var(--line)";});
+  const pay=$("apPay"); if(pay) pay.disabled=false;
+}
+function payAppointment(i){
+  const p=P(), d=DOCTORS[i];
+  const btn=$("apPay"); btn.disabled=true; btn.textContent="⏳ Processing payment…";
+  setTimeout(()=>{
+    const when=`${pickedSlot||"Tomorrow"} · ${$("apTime").value}`;
+    const a={doc:d.name,when};
+    if(currentProfile==="swarrangi"){ appointments.swarrangi.push(a); }
+    else if(currentProfile==="aarohi"){ appointments.aarohi.push(a); }
+    $("modal").innerHTML=`
+      <div style="text-align:center;padding:10px 0">
+        <div style="font-size:64px">🎉</div>
+        <h3>Appointment confirmed!</h3>
+        <p class="sub" style="margin:8px 0 16px">${d.emoji} ${d.name} will see you on <b>${when}</b>. A video-call link arrives by email.</p>
+        <div class="row"><span>🩺 ${d.spec}</span><span>€10.00</span></div>
+        <div class="row"><span>📋 Your latest Flo Sense report</span><span style="color:var(--sage);font-weight:700">attached ✅</span></div>
+        <div style="display:flex;gap:10px;margin-top:16px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="closeModal();go('report')">📋 View my report</button>
+          <button class="btn btn-ghost" onclick="closeModal()">Done</button>
+        </div>
+      </div>`;
+    toast("Appointment booked with "+d.name+" 🩺✨");
+  },1100);
 }
 function closeModal(){ $("modalBg").classList.remove("show"); }
 
